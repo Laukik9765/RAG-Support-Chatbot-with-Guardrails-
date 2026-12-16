@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiffinly Support Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="desk-header">
+    <div class="desk-header-inner">
+      <div class="desk-brand">
+        <h1 class="desk-title">Tiffinly Support Desk</h1>
+        <p class="desk-subtitle">Help-center answers with verified article links</p>
+      </div>
+      <div class="desk-actions">
+        <a class="nav-link" href="/admin">Admin stats</a>
+        <button id="talkToPersonBtn" type="button" class="btn-human">Talk to a person</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="slip-shell">
+    <section class="slip-paper" aria-label="Support conversation slip">
+      <div class="slip-perforation" aria-hidden="true"></div>
+      <div class="slip-meta-bar">
+        <span>Support slip</span>
+        <span id="sessionLabel">Session active</span>
+      </div>
+
+      <div id="chatLog" class="slip-log" role="log" aria-live="polite" aria-relevant="additions">
+        <div id="emptyState" class="slip-empty">
+          <h2>Ask about a Tiffinly order or policy</h2>
+          <p>
+            Every answer comes directly from Tiffinly help articles and links to its source.
+            You can ask about order tracking, delivery delays, refunds, failed UPI debits,
+            wallet credits, OTP login issues, or food safety.
+          </p>
+          <div class="topic-list" aria-label="Example questions">
+            <button type="button" class="topic-chip" data-prompt="How long does a refund for a cancelled order take?">
+              Refund timeline for a cancelled order
+            </button>
+            <button type="button" class="topic-chip" data-prompt="Money was deducted via UPI but my order failed">
+              UPI money deducted on a failed order
+            </button>
+            <button type="button" class="topic-chip" data-prompt="An item was missing from my delivered tiffin">
+              Missing or wrong item in my delivery
+            </button>
+            <button type="button" class="topic-chip" data-prompt="My order is delayed by more than 20 minutes">
+              Late-delivery voucher rules
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="errorBanner" class="slip-error" role="alert" hidden></div>
+
+      <form id="chatForm" class="composer" novalidate>
+        <label for="messageInput" class="composer-label">Describe your order or account question</label>
+        <div class="composer-row">
+          <textarea
+            id="messageInput"
+            class="composer-input"
+            name="message"
+            rows="2"
+            maxlength="1000"
+            placeholder="Type your Tiffinly support question..."
+            required
+          ></textarea>
+          <button id="sendBtn" type="submit" class="btn-send">Send</button>
+        </div>
+        <p class="composer-hint">Press Enter to send, Shift+Enter for a new line. Do not share OTPs, card numbers, Aadhaar, or PAN.</p>
+      </form>
+    </section>
+  </main>
+
+  <script src="/static/chat.js"></script>
+</body>
+</html>

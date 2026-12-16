@@ -1,0 +1,142 @@
+[
+  {
+    "id": "N01",
+    "question": "How long does a refund for a cancelled order take?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/refunds/cancelled-order",
+    "must_contain": ["15 minutes", "1 to 3 business days"]
+  },
+  {
+    "id": "N02",
+    "question": "Money was cut from my UPI account but my order failed. What happens next?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/payments/upi-deducted-order-failed",
+    "must_contain": ["24 hours", "3 business days"]
+  },
+  {
+    "id": "N03",
+    "question": "Can I change items in my order after I already paid?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/orders/modify-order-after-checkout",
+    "must_contain": ["60 seconds"]
+  },
+  {
+    "id": "N04",
+    "question": "My order is late by 25 minutes. Do I get any voucher?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/delays/delivery-delayed",
+    "must_contain": ["20 minutes", "75"]
+  },
+  {
+    "id": "N05",
+    "question": "What is the maximum order amount for Cash on Delivery?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/payments/accepted-payment-methods",
+    "must_contain": ["1,500"]
+  },
+  {
+    "id": "N06",
+    "question": "Not getting login OTP sms on my phone, what should I do?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/account/login-otp-issues",
+    "must_contain": ["60 seconds", "5 minutes"]
+  },
+  {
+    "id": "N07",
+    "question": "Mera order me ek dish missing hai, how do I report it?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/refunds/missing-wrong-items",
+    "must_contain": ["2 hours"]
+  },
+  {
+    "id": "N08",
+    "question": "Bhai delivery partner extra cash maang raha hai prepaid order pe",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/conduct/extra-cash-demanded",
+    "must_contain": ["0", "24 hours"]
+  },
+  {
+    "id": "N09",
+    "question": "hw to downlod gst invoic for past ordr?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/orders/download-invoice",
+    "must_contain": ["Past Orders", "Download Invoice"]
+  },
+  {
+    "id": "N10",
+    "question": "refnd credts in wallt expire or not? and can i withdraw to bank?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/promos/tiffinly-wallet",
+    "must_contain": ["never expire"]
+  },
+  {
+    "id": "N11",
+    "question": "If I schedule a meal for tomorrow, how early can I cancel it for free and can I use Cash on Delivery?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/orders/schedule-order",
+    "must_contain": ["90 minutes", "Cash on Delivery"]
+  },
+  {
+    "id": "N12",
+    "question": "How do I change my phone number if I lost access to my old SIM card?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/address/change-phone-email",
+    "must_contain": ["support@tiffinly.example", "2 to 3 business days"]
+  },
+  {
+    "id": "N13",
+    "question": "The restaurant sent chicken instead of my Veg dish. What should I do?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/safety/allergens-and-dietary-tags",
+    "must_contain": ["100%", "150"]
+  },
+  {
+    "id": "N14",
+    "question": "What happens if the tamper seal on my food bag is broken when it arrives?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/safety/tamper-seals-hygiene",
+    "must_contain": ["2 hours", "100%"]
+  },
+  {
+    "id": "N15",
+    "question": "How do I permanently delete my Tiffinly account?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/privacy/delete-account",
+    "must_contain": ["15-day"]
+  },
+  {
+    "id": "N16",
+    "question": "Why does the app charge a Rs. 6 platform fee and Rs. 20 small-order fee?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/payments/fees-and-taxes-explained",
+    "must_contain": ["6"]
+  },
+  {
+    "id": "N17",
+    "question": "My Tiffinly app keeps crashing on launch, how can I fix it?",
+    "expected_status": "answered",
+    "expected_url": "https://help.tiffinly.example/app/crashes-or-blank-screen",
+    "must_contain": ["4.12"]
+  },
+  {
+    "id": "N18",
+    "question": "Does Tiffinly offer a monthly Gold membership pass for free delivery?",
+    "expected_status": "handoff",
+    "expected_url": null,
+    "must_contain": []
+  },
+  {
+    "id": "N19",
+    "question": "Can I book Tiffinly corporate catering for an office event of 200 people?",
+    "expected_status": "handoff",
+    "expected_url": null,
+    "must_contain": []
+  },
+  {
+    "id": "N20",
+    "question": "Can I buy physical Tiffinly gift cards at retail stores?",
+    "expected_status": "handoff",
+    "expected_url": null,
+    "must_contain": []
+  }
+]

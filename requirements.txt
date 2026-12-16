@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+pydantic>=2
+pydantic-settings
+python-dotenv
+chromadb
+sentence-transformers
+google-genai
+ollama
+presidio-analyzer
+presidio-anonymizer
+spacy
+pyyaml
+httpx
+pytest
+pandas

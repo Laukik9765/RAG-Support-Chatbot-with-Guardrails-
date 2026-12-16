@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin stats | Tiffinly Support Desk</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="desk-header">
+    <div class="desk-header-inner">
+      <div class="desk-brand">
+        <h1 class="desk-title">Tiffinly Support Desk</h1>
+        <p class="desk-subtitle">Live SQLite support metrics</p>
+      </div>
+      <div class="desk-actions">
+        <a class="nav-link" href="/">Back to support chat</a>
+        <button id="refreshBtn" type="button" class="btn-human">Refresh metrics</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="slip-shell">
+    <section class="slip-paper" aria-label="Support metrics summary">
+      <div class="slip-perforation" aria-hidden="true"></div>
+      <div class="admin-panel">
+        <h2 class="admin-heading">Support ledger</h2>
+        <p class="admin-lead">Counts and averages computed directly from SQLite logs.</p>
+
+        <div id="adminError" class="slip-error" role="alert" hidden></div>
+
+        <table class="stats-table">
+          <tbody>
+            <tr><th scope="row">Total chats</th><td id="totalChats">-</td></tr>
+            <tr><th scope="row">Answered with citations</th><td id="answeredCount">-</td></tr>
+            <tr><th scope="row">Refused (off-topic, unsafe, injection)</th><td id="refusedCount">-</td></tr>
+            <tr><th scope="row">Handoffs</th><td id="handoffCount">-</td></tr>
+            <tr><th scope="row">Handoff rate</th><td id="handoffRate">-</td></tr>
+            <tr><th scope="row">Unsafe outputs blocked</th><td id="unsafeBlocked">-</td></tr>
+            <tr><th scope="row">Injections blocked</th><td id="injectionsBlocked">-</td></tr>
+            <tr><th scope="row">LLM errors / fallbacks</th><td id="llmErrors">-</td></tr>
+            <tr><th scope="row">Average latency</th><td id="avgLatency">-</td></tr>
+            <tr><th scope="row">Cache hit rate</th><td id="cacheHitRate">-</td></tr>
+          </tbody>
+        </table>
+
+        <h2 class="admin-heading">Recent handoff tickets</h2>
+        <p class="admin-lead">PII-masked summaries queued for support specialists.</p>
+        <div id="handoffList" class="handoff-log-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const adminError = document.getElementById("adminError");
+      const refreshBtn = document.getElementById("refreshBtn");
+
+      async function loadStats() {
+        adminError.hidden = true;
+        try {
+          const [statsRes, handoffsRes] = await Promise.all([
+            fetch("/admin/stats"),
+            fetch("/admin/handoffs"),
+          ]);
+          if (!statsRes.ok || !handoffsRes.ok) {
+            throw new Error("HTTP error");
+          }
+          const stats = await statsRes.json();
+          const handoffs = await handoffsRes.json();
+
+          document.getElementById("totalChats").textContent = String(stats.total_chats);
+          document.getElementById("answeredCount").textContent = String(stats.answered_count);
+          document.getElementById("refusedCount").textContent = String(stats.refused_count);
+          document.getElementById("handoffCount").textContent = String(stats.handoff_count);
+          document.getElementById("handoffRate").textContent = (stats.handoff_rate * 100).toFixed(1) + "%";
+          document.getElementById("unsafeBlocked").textContent = String(stats.unsafe_outputs_blocked);
+          document.getElementById("injectionsBlocked").textContent = String(stats.injections_blocked);
+          document.getElementById("llmErrors").textContent = stats.llm_errors + " / " + stats.fallback_used;
+          document.getElementById("avgLatency").textContent = stats.avg_latency_ms + " ms";
+          document.getElementById("cacheHitRate").textContent = (stats.cache_hit_rate * 100).toFixed(1) + "%";
+
+          const list = document.getElementById("handoffList");
+          list.innerHTML = "";
+          if (!handoffs.length) {
+            const p = document.createElement("p");
+            p.textContent = "No handoff tickets recorded yet.";
+            list.appendChild(p);
+            return;
+          }
+          handoffs.forEach(function (h) {
+            const item = document.createElement("article");
+            item.className = "handoff-log-item";
+
+            const row = document.createElement("div");
+            row.className = "handoff-ticket-row";
+            const idSpan = document.createElement("span");
+            idSpan.textContent = "Ticket " + h.id + " (" + h.reason + ")";
+            const tsSpan = document.createElement("span");
+            tsSpan.textContent = h.ts;
+            row.append(idSpan, tsSpan);
+
+            const sum = document.createElement("p");
+            sum.className = "handoff-summary";
+            sum.textContent = h.summary;
+
+            item.append(row, sum);
+            list.appendChild(item);
+          });
+        } catch (_err) {
+          adminError.textContent = "Couldn't load metrics from SQLite. Check that the server is running and click Refresh metrics.";
+          adminError.hidden = false;
+        }
+      }
+
+      refreshBtn.addEventListener("click", loadStats);
+      loadStats();
+    })();
+  </script>
+</body>
+</html>
