@@ -115,6 +115,15 @@ def test_scan_output_pii_allows_company_support_contact():
     assert res.has_pii is False, f"Unexpected PII findings: {res.findings}"
 
 
+def test_scan_output_pii_allows_order_stage_and_ui_labels():
+    tracking_answer = (
+        "Your order moves through Order Confirmed, Preparing at Kitchen, Picked Up, and Arriving Soon. "
+        "Tap Cancel Order or check Past Orders in the App Store."
+    )
+    res = scan_output_pii(tracking_answer)
+    assert res.has_pii is False, f"Unexpected PII findings: {res.findings}"
+
+
 def test_verify_citations_drops_invented_urls():
     chunk = _sample_chunk()
     res = verify_citations(

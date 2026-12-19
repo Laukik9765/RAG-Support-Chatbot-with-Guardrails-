@@ -84,4 +84,5 @@ def create_handoff(
         transcript_masked=transcript_masked,
         db_path=cfg.db_path,
     )
-    return HandoffInfo(ticket_id=ticket_id, summary=summary_text), meta
+    # Keep internal triage summary in SQLite for /admin only; return only ticket reference to customer
+    return HandoffInfo(ticket_id=ticket_id, summary=None), meta

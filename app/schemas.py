@@ -12,10 +12,10 @@ class SourceCitation(BaseModel):
 
 
 class HandoffInfo(BaseModel):
-    """Handoff ticket details returned when escalated to a human."""
+    """Public handoff ticket reference returned to the customer (internal summary stays admin-only)."""
 
     ticket_id: str
-    summary: str
+    summary: str | None = None
 
 
 class ChatRequest(BaseModel):
@@ -41,6 +41,19 @@ class HandoffRequest(BaseModel):
 
     session_id: str = Field(..., min_length=1, max_length=128)
     reason: str = Field(default="user_requested", max_length=256)
+
+
+class AdminLoginRequest(BaseModel):
+    """6-digit numeric passcode submitted to unlock the admin dashboard."""
+
+    pin: str = Field(..., pattern=r"^\d{6}$", description="6-digit numeric passcode")
+
+
+class AdminSessionStatus(BaseModel):
+    """Current admin authentication state."""
+
+    authenticated: bool
+    demo_pin: str | None = None
 
 
 class AdminStats(BaseModel):

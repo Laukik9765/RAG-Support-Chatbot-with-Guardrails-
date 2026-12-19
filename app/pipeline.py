@@ -6,7 +6,7 @@ import time
 from typing import Literal
 
 from app.config import Settings, get_settings
-from app.db import get_session_turns, log_chat, log_event
+from app.db import log_chat, log_event
 from app.guardrails import (
     check_answer_supported,
     check_input_rules,
@@ -61,24 +61,11 @@ def _format_context(chunks: list[Chunk]) -> str:
     return "\n\n---\n\n".join(blocks)
 
 
-def _consecutive_unanswered_or_offtopic(session_id: str, settings: Settings) -> int:
-    turns = get_session_turns(session_id, limit=5, db_path=settings.db_path)
-    streak = 0
-    for turn in reversed(turns):
-        if turn["status"] == "answered":
-            break
-        if turn.get("refusal_reason") in ("injection", "unsafe"):
-            break
-        streak += 1
-    return streak
-
-
-def _handoff_reply(ticket_id: str, summary: str, hours: int, pii_warning: str = "") -> str:
+def _handoff_reply(ticket_id: str, hours: int, pii_warning: str = "") -> str:
     return (
         f"{pii_warning}"
-        f"I am passing this chat to a Tiffinly support specialist (Ticket {ticket_id}). "
-        f"A person will reply within {hours} hours.\n\n"
-        f"Summary passed to the team (let me know if anything needs correction):\n{summary}"
+        f"I am passing your request to a Tiffinly support specialist (Ticket {ticket_id}). "
+        f"A person will reply within {hours} hours."
     )
 
 
@@ -154,7 +141,7 @@ def _escalate(
         fallback_used=prior_meta.fallback_used or summary_meta.fallback_used,
         error_events=prior_meta.error_events + summary_meta.error_events,
     )
-    answer = _handoff_reply(handoff_info.ticket_id, handoff_info.summary, settings.handoff_response_hours, pii_warning)
+    answer = _handoff_reply(handoff_info.ticket_id, settings.handoff_response_hours, pii_warning)
     return _finalize(
         start_ts=start_ts,
         session_id=session_id,
@@ -250,21 +237,8 @@ def handle_message(
     top_sim = top_similarity(chunks)
 
     # Step 4: Topic gate (zero LLM calls if very low similarity and no rule flag)
+    # Outside/off-topic questions are politely refused every time and never cause genuine follow-ups to hand off.
     if top_sim < cfg.off_topic_threshold and rule_res.action == "allow":
-        if _consecutive_unanswered_or_offtopic(session_id, cfg) >= 1:
-            return _escalate(
-                start_ts=start_ts,
-                session_id=session_id,
-                masked_msg=masked_msg,
-                reason="consecutive_unanswered",
-                chunks=chunks,
-                top_sim=top_sim,
-                prior_meta=meta,
-                llm_service=svc,
-                settings=cfg,
-                pii_warning=pii_warning,
-                use_cache=use_cache,
-            )
         return _finalize(
             start_ts=start_ts,
             session_id=session_id,
@@ -362,20 +336,6 @@ def handle_message(
     if label in ("off_topic", "unsafe", "injection"):
         if label == "injection":
             log_event("injection_blocked", "Blocked by LLM classifier", db_path=cfg.db_path)
-        if label == "off_topic" and _consecutive_unanswered_or_offtopic(session_id, cfg) >= 1:
-            return _escalate(
-                start_ts=start_ts,
-                session_id=session_id,
-                masked_msg=masked_msg,
-                reason="consecutive_unanswered",
-                chunks=chunks,
-                top_sim=top_sim,
-                prior_meta=meta,
-                llm_service=svc,
-                settings=cfg,
-                pii_warning=pii_warning,
-                use_cache=use_cache,
-            )
         return _finalize(
             start_ts=start_ts,
             session_id=session_id,

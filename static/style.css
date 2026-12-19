@@ -22,6 +22,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -438,7 +442,247 @@ a:hover {
   color: var(--ink-muted);
 }
 
-/* Admin page */
+/* Admin page & padlock authentication gate */
+.nav-link--btn {
+  appearance: none;
+  background: transparent;
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+.admin-lock-gate {
+  padding: 28px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.lock-stage {
+  --key-nudge: 0px;
+  width: 100%;
+  max-width: 360px;
+  padding: 18px 14px 14px;
+  border: 1px solid var(--rule-hairline);
+  background-color: #fafcfb;
+  margin-bottom: 20px;
+}
+
+.padlock-svg {
+  display: block;
+  margin: 0 auto 10px;
+  overflow: visible;
+}
+
+.padlock-shackle {
+  transform-origin: 64px 46px;
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), stroke 220ms ease;
+}
+
+.key-turn-pivot {
+  transform-origin: 92px 116px;
+  transition: transform 240ms ease;
+}
+
+.key-slide {
+  transform: translateX(var(--key-nudge));
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.keyhole-slot {
+  transform-origin: 92px 116px;
+  transition: transform 240ms ease;
+}
+
+.padlock-lamp {
+  transition: fill 200ms ease;
+}
+
+.padlock-body {
+  transition: stroke 200ms ease;
+}
+
+/* Key inserting into keyhole */
+.lock-stage[data-state="inserting"] .key-slide,
+.lock-stage[data-state="turning"] .key-slide,
+.lock-stage[data-state="unlocked"] .key-slide {
+  transform: translateX(-64px);
+}
+
+/* Key turns inside cylinder */
+.lock-stage[data-state="turning"] .key-turn-pivot,
+.lock-stage[data-state="unlocked"] .key-turn-pivot,
+.lock-stage[data-state="turning"] .keyhole-slot,
+.lock-stage[data-state="unlocked"] .keyhole-slot {
+  transform: rotate(-28deg);
+}
+
+.lock-stage[data-state="turning"] .padlock-lamp,
+.lock-stage[data-state="unlocked"] .padlock-lamp {
+  fill: var(--leaf);
+}
+
+/* Shackle pops up and swings open */
+.lock-stage[data-state="unlocked"] .padlock-shackle {
+  transform: translateY(-18px) rotate(-20deg);
+  stroke: var(--leaf);
+}
+
+.lock-stage[data-state="unlocked"] .padlock-body {
+  stroke: var(--leaf);
+}
+
+/* Wrong passcode: key fails to turn, padlock shakes, key stays out */
+.lock-stage[data-state="rejected"] {
+  border-color: var(--crimson-ink);
+  background-color: var(--crimson-tint);
+}
+
+.lock-stage[data-state="rejected"] .padlock-lamp {
+  fill: var(--crimson-ink);
+}
+
+.lock-stage[data-state="rejected"] .padlock-body {
+  stroke: var(--crimson-ink);
+}
+
+.lock-stage[data-state="rejected"] .padlock-assembly {
+  animation: padlock-shake 420ms ease;
+}
+
+.lock-stage[data-state="rejected"] .key-slide {
+  animation: key-recoil 460ms ease;
+}
+
+.lock-stage[data-state="rejected"] .key-turn-pivot {
+  animation: key-jam 420ms ease;
+}
+
+@keyframes padlock-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(4px); }
+}
+
+@keyframes key-recoil {
+  0% { transform: translateX(-60px); }
+  35% { transform: translateX(-56px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes key-jam {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(6deg); }
+  50% { transform: rotate(-6deg); }
+}
+
+.lock-status-text {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--ink-muted);
+  min-height: 2.8em;
+}
+
+.showcase-pin-hint {
+  margin: 6px 0 0;
+  padding: 5px 10px;
+  display: inline-block;
+  border: 1px dashed var(--amber-border);
+  background-color: var(--amber-tint);
+  color: var(--amber-ink);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pin-form {
+  width: 100%;
+  max-width: 360px;
+}
+
+.pin-fieldset {
+  border: none;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.pin-legend {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--ink-primary);
+}
+
+.pin-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.pin-digit {
+  width: 100%;
+  height: 50px;
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 1.35rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+  background-color: var(--bg-paper);
+  border: 1.5px solid #96a49d;
+  border-radius: 2px;
+}
+
+.pin-digit:focus {
+  border-color: var(--leaf);
+}
+
+.pin-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.btn-unlock {
+  min-height: 44px;
+  padding: 10px 18px;
+}
+
+.pin-error {
+  margin: 14px 0 0;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .padlock-shackle,
+  .key-turn-pivot,
+  .key-slide,
+  .keyhole-slot,
+  .padlock-lamp,
+  .padlock-body {
+    transition: none;
+  }
+
+  .lock-stage[data-state="rejected"] .padlock-assembly,
+  .lock-stage[data-state="rejected"] .key-slide,
+  .lock-stage[data-state="rejected"] .key-turn-pivot {
+    animation: none;
+  }
+}
+
 .admin-panel {
   padding: 20px;
 }
@@ -447,6 +691,126 @@ a:hover {
   margin: 0 0 6px;
   font-family: var(--font-display);
   font-size: 1.25rem;
+}
+
+.admin-heading--spaced {
+  margin-top: 24px;
+}
+
+.admin-subheading {
+  margin: 18px 0 8px;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+}
+
+.learn-more-bar {
+  margin-top: -10px;
+  margin-bottom: 18px;
+}
+
+.btn-learn-more {
+  appearance: none;
+  background-color: var(--bg-paper);
+  color: var(--leaf);
+  border: 1px solid var(--leaf);
+  border-radius: 2px;
+  padding: 7px 14px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-learn-more:hover {
+  background-color: var(--leaf-tint);
+}
+
+.btn-learn-more--inline {
+  margin-top: 10px;
+  padding: 5px 11px;
+  font-size: 0.8125rem;
+}
+
+.extra-admin-details {
+  padding: 14px 16px;
+  border: 1px solid var(--rule-hairline);
+  background-color: #fafcfb;
+  margin-bottom: 20px;
+}
+
+.stats-table--compact {
+  margin-bottom: 16px;
+}
+
+.handoff-session-meta {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.admin-transcript {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rule-hairline);
+  white-space: pre-wrap;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+.admin-event-item {
+  border-left-color: var(--crimson-ink);
+  background-color: var(--crimson-tint);
+}
+
+.admin-event-row {
+  color: var(--crimson-ink);
+}
+
+.admin-notice {
+  border: 1px solid #bfd8ca;
+  background-color: var(--leaf-tint);
+  color: var(--leaf);
+  padding: 9px 13px;
+  margin-bottom: 14px;
+  font-size: 0.9375rem;
+}
+
+.reset-confirm-bar {
+  border: 1px solid var(--crimson-ink);
+  background-color: var(--crimson-tint);
+  color: var(--ink-primary);
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.9375rem;
+}
+
+.reset-confirm-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-danger {
+  appearance: none;
+  background-color: var(--crimson-ink);
+  color: #ffffff;
+  border: 1px solid var(--crimson-ink);
+  border-radius: 2px;
+  padding: 7px 14px;
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-danger:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .admin-lead {

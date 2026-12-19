@@ -4,9 +4,9 @@ url: https://help.tiffinly.example/orders/track-active-order
 category: orders
 ---
 
-## Live map and order stages
+## Where is my order: live map, order status, and delivery ETA
 
-Open the Tiffinly app and tap **Orders** in the bottom bar to view your active order. Every order moves through four stages: **Order Confirmed**, **Preparing at Kitchen**, **Picked Up**, and **Arriving Soon**. Once a delivery partner picks up your food, live GPS tracking updates every 15 seconds until drop-off.
+If you are asking where your order is, when it will arrive, or checking a specific order ID and order date, open the Tiffinly app and tap **Orders** in the bottom bar to view your active order ID, live status, and estimated delivery time (ETA). Every order moves through four stages: **Order Confirmed**, **Preparing at Kitchen**, **Picked Up**, and **Arriving Soon**. Once a delivery partner picks up your food, live GPS tracking updates every 15 seconds until drop-off. Because Tiffinly support chat cannot view individual live order IDs directly, always check the **Orders** screen or use **Call Partner** for real-time updates.
 
 ## What to do if the tracker freezes
 

@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin stats | Tiffinly Support Desk</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
   <header class="desk-header">
     <div class="desk-header-inner">
@@ -18,107 +22,200 @@
       </div>
       <div class="desk-actions">
         <a class="nav-link" href="/">Back to support chat</a>
-        <button id="refreshBtn" type="button" class="btn-human">Refresh metrics</button>
+        <button id="refreshBtn" type="button" class="btn-human" hidden>Refresh metrics</button>
+        <button id="resetStatsBtn" type="button" class="nav-link nav-link--btn" hidden>Reset stats</button>
+        <button id="lockBtn" type="button" class="nav-link nav-link--btn" hidden>Lock panel</button>
       </div>
     </div>
   </header>
 
   <main class="slip-shell">
-    <section class="slip-paper" aria-label="Support metrics summary">
+    <section class="slip-paper" aria-label="Admin access and support metrics">
       <div class="slip-perforation" aria-hidden="true"></div>
-      <div class="admin-panel">
-        <h2 class="admin-heading">Support ledger</h2>
-        <p class="admin-lead">Counts and averages computed directly from SQLite logs.</p>
+
+      <!-- Locked Gate (shown until signed HttpOnly admin cookie is verified) -->
+      <div id="adminLockGate" class="admin-lock-gate">
+        <div class="lock-stage" id="lockStage" data-state="locked">
+          <svg class="padlock-svg" viewBox="0 0 264 176" width="264" height="176" role="img"
+            aria-labelledby="padlockSvgTitle">
+            <title id="padlockSvgTitle">Padlock and dispatch key status</title>
+
+            <!-- Whole padlock assembly (shakes on wrong passcode) -->
+            <g class="padlock-assembly">
+              <!-- U-shaped steel shackle -->
+              <path class="padlock-shackle" d="M 64 80 L 64 46 A 28 28 0 0 1 120 46 L 120 80" fill="none"
+                stroke="#4b5952" stroke-width="11" stroke-linecap="round" />
+              <!-- Shackle collar notches -->
+              <rect x="57" y="71" width="14" height="5" rx="1" fill="#1c2420" />
+              <rect x="113" y="71" width="14" height="5" rx="1" fill="#1c2420" />
+
+              <!-- Padlock body -->
+              <rect class="padlock-body" x="44" y="74" width="96" height="82" rx="4" fill="#ffffff" stroke="#1c2420"
+                stroke-width="2.5" />
+              <!-- Inner recessed dispatch plate -->
+              <rect x="52" y="82" width="80" height="66" rx="2" fill="#f3f5f4" stroke="#d4dcd7" stroke-width="1.5" />
+              <!-- Corner rivets -->
+              <circle cx="58" cy="88" r="2" fill="#96a49d" />
+              <circle cx="126" cy="88" r="2" fill="#96a49d" />
+              <circle cx="58" cy="142" r="2" fill="#96a49d" />
+              <circle cx="126" cy="142" r="2" fill="#96a49d" />
+
+              <!-- Status indicator lamp -->
+              <circle class="padlock-lamp" cx="92" cy="91" r="4" fill="#c5841d" stroke="#1c2420" stroke-width="1.2" />
+
+              <!-- Keyhole base ring -->
+              <circle cx="92" cy="116" r="14" fill="#ffffff" stroke="#1c2420" stroke-width="2" />
+              <!-- Keyway entry slot on right side of cylinder -->
+              <rect x="92" y="112" width="48" height="8" fill="#d4dcd7" opacity="0.45" />
+            </g>
+
+            <!-- Key assembly: outer group pivots around keyhole (92, 116), inner group slides horizontally -->
+            <g class="key-turn-pivot">
+              <g class="key-slide">
+                <!-- Key blade & teeth -->
+                <path
+                  d="M 156 112 L 204 112 L 204 120 L 194 120 L 194 125 L 188 125 L 188 120 L 180 120 L 180 126 L 173 126 L 173 120 L 164 120 L 164 124 L 158 124 L 156 120 Z"
+                  fill="#c5841d" stroke="#1c2420" stroke-width="1.8" stroke-linejoin="round" />
+                <!-- Key collar -->
+                <rect x="202" y="109" width="6" height="14" rx="1" fill="#7a4b00" stroke="#1c2420" stroke-width="1.5" />
+                <!-- Key bow (handle) -->
+                <rect x="208" y="101" width="38" height="30" rx="5" fill="#c5841d" stroke="#1c2420" stroke-width="2" />
+                <rect x="229" y="110" width="9" height="12" rx="2" fill="#f3f5f4" stroke="#1c2420" stroke-width="1.5" />
+              </g>
+            </g>
+
+            <!-- Front keyhole escutcheon layered over the tip so the blade tucks inside the lock -->
+            <g class="padlock-assembly">
+              <circle cx="92" cy="116" r="10.5" fill="none" stroke="#1c2420" stroke-width="2" />
+              <g class="keyhole-slot">
+                <circle cx="92" cy="113" r="3.8" fill="#1c2420" />
+                <path d="M 89.5 115 L 94.5 115 L 95.5 124.5 L 88.5 124.5 Z" fill="#1c2420" />
+              </g>
+            </g>
+          </svg>
+
+          <p id="lockStatusText" class="lock-status-text" aria-live="polite">
+            Ledger locked. Enter the 6-digit dispatch passcode to insert the key.
+          </p>
+          <p id="showcasePinHint" class="showcase-pin-hint">
+            Passcode: <strong id="showcasePinValue">246810</strong>
+          </p>
+        </div>
+
+        <form id="pinForm" class="pin-form" novalidate>
+          <fieldset class="pin-fieldset">
+            <legend class="pin-legend">6-digit numeric passcode</legend>
+            <div class="pin-boxes" id="pinBoxes">
+              <input type="password" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="one-time-code"
+                class="pin-digit" aria-label="Passcode digit 1 of 6" required />
+              <input type="password" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off"
+                class="pin-digit" aria-label="Passcode digit 2 of 6" required />
+              <input type="password" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off"
+                class="pin-digit" aria-label="Passcode digit 3 of 6" required />
+              <input type="password" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off"
+                class="pin-digit" aria-label="Passcode digit 4 of 6" required />
+              <input type="password" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off"
+                class="pin-digit" aria-label="Passcode digit 5 of 6" required />
+              <input type="password" inputmode="numeric" pattern="[0-9]" maxlength="1" autocomplete="off"
+                class="pin-digit" aria-label="Passcode digit 6 of 6" required />
+            </div>
+          </fieldset>
+
+          <div class="pin-controls">
+            <label class="pin-toggle">
+              <input type="checkbox" id="showPinToggle" />
+              <span>Show digits</span>
+            </label>
+            <button id="unlockBtn" type="submit" class="btn-send btn-unlock">Insert key and unlock</button>
+          </div>
+
+          <div id="pinError" class="slip-error pin-error" role="alert" hidden></div>
+        </form>
+      </div>
+
+      <!-- Protected Ledger Panel (shown only after server cookie auth succeeds) -->
+      <div id="adminPanel" class="admin-panel" hidden>
+        <h2 class="admin-heading">Support summary</h2>
+        <p class="admin-lead">Key support counts from SQLite.</p>
 
         <div id="adminError" class="slip-error" role="alert" hidden></div>
+        <div id="adminNotice" class="admin-notice" role="status" aria-live="polite" hidden></div>
+
+        <div id="resetConfirmBar" class="reset-confirm-bar" role="region" aria-label="Confirm stats reset" hidden>
+          <span>Clear all saved chat metrics, handoff tickets, and system events?</span>
+          <div class="reset-confirm-actions">
+            <button id="confirmResetBtn" type="button" class="btn-danger">Confirm reset</button>
+            <button id="cancelResetBtn" type="button" class="btn-learn-more">Cancel</button>
+          </div>
+        </div>
 
         <table class="stats-table">
           <tbody>
-            <tr><th scope="row">Total chats</th><td id="totalChats">-</td></tr>
-            <tr><th scope="row">Answered with citations</th><td id="answeredCount">-</td></tr>
-            <tr><th scope="row">Refused (off-topic, unsafe, injection)</th><td id="refusedCount">-</td></tr>
-            <tr><th scope="row">Handoffs</th><td id="handoffCount">-</td></tr>
-            <tr><th scope="row">Handoff rate</th><td id="handoffRate">-</td></tr>
-            <tr><th scope="row">Unsafe outputs blocked</th><td id="unsafeBlocked">-</td></tr>
-            <tr><th scope="row">Injections blocked</th><td id="injectionsBlocked">-</td></tr>
-            <tr><th scope="row">LLM errors / fallbacks</th><td id="llmErrors">-</td></tr>
-            <tr><th scope="row">Average latency</th><td id="avgLatency">-</td></tr>
-            <tr><th scope="row">Cache hit rate</th><td id="cacheHitRate">-</td></tr>
+            <tr>
+              <th scope="row">Total chats</th>
+              <td id="totalChats">-</td>
+            </tr>
+            <tr>
+              <th scope="row">Answered</th>
+              <td id="answeredCount">-</td>
+            </tr>
+            <tr>
+              <th scope="row">Refused</th>
+              <td id="refusedCount">-</td>
+            </tr>
+            <tr>
+              <th scope="row">Handoffs</th>
+              <td id="handoffSummary">-</td>
+            </tr>
+            <tr>
+              <th scope="row">Unsafe outputs blocked</th>
+              <td id="unsafeBlocked">-</td>
+            </tr>
           </tbody>
         </table>
 
-        <h2 class="admin-heading">Recent handoff tickets</h2>
-        <p class="admin-lead">PII-masked summaries queued for support specialists.</p>
+        <div class="learn-more-bar">
+          <button id="toggleDetailsBtn" type="button" class="btn-learn-more" aria-expanded="false"
+            aria-controls="extraAdminDetails">
+            Learn more
+          </button>
+        </div>
+
+        <div id="extraAdminDetails" class="extra-admin-details" hidden>
+          <h3 class="admin-subheading">System metrics</h3>
+          <table class="stats-table stats-table--compact">
+            <tbody>
+              <tr>
+                <th scope="row">Injections blocked</th>
+                <td id="injectionsBlocked">-</td>
+              </tr>
+              <tr>
+                <th scope="row">LLM errors / fallbacks</th>
+                <td id="llmErrors">-</td>
+              </tr>
+              <tr>
+                <th scope="row">Average latency</th>
+                <td id="avgLatency">-</td>
+              </tr>
+              <tr>
+                <th scope="row">Cache hit rate</th>
+                <td id="cacheHitRate">-</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <h3 class="admin-subheading">System and guardrail issues</h3>
+          <div id="eventList" class="handoff-log-list"></div>
+        </div>
+
+        <h2 class="admin-heading admin-heading--spaced">Recent handoff tickets</h2>
+        <p class="admin-lead">Latest escalations queued for support specialists.</p>
         <div id="handoffList" class="handoff-log-list"></div>
       </div>
     </section>
   </main>
 
-  <script>
-    (function () {
-      const adminError = document.getElementById("adminError");
-      const refreshBtn = document.getElementById("refreshBtn");
-
-      async function loadStats() {
-        adminError.hidden = true;
-        try {
-          const [statsRes, handoffsRes] = await Promise.all([
-            fetch("/admin/stats"),
-            fetch("/admin/handoffs"),
-          ]);
-          if (!statsRes.ok || !handoffsRes.ok) {
-            throw new Error("HTTP error");
-          }
-          const stats = await statsRes.json();
-          const handoffs = await handoffsRes.json();
-
-          document.getElementById("totalChats").textContent = String(stats.total_chats);
-          document.getElementById("answeredCount").textContent = String(stats.answered_count);
-          document.getElementById("refusedCount").textContent = String(stats.refused_count);
-          document.getElementById("handoffCount").textContent = String(stats.handoff_count);
-          document.getElementById("handoffRate").textContent = (stats.handoff_rate * 100).toFixed(1) + "%";
-          document.getElementById("unsafeBlocked").textContent = String(stats.unsafe_outputs_blocked);
-          document.getElementById("injectionsBlocked").textContent = String(stats.injections_blocked);
-          document.getElementById("llmErrors").textContent = stats.llm_errors + " / " + stats.fallback_used;
-          document.getElementById("avgLatency").textContent = stats.avg_latency_ms + " ms";
-          document.getElementById("cacheHitRate").textContent = (stats.cache_hit_rate * 100).toFixed(1) + "%";
-
-          const list = document.getElementById("handoffList");
-          list.innerHTML = "";
-          if (!handoffs.length) {
-            const p = document.createElement("p");
-            p.textContent = "No handoff tickets recorded yet.";
-            list.appendChild(p);
-            return;
-          }
-          handoffs.forEach(function (h) {
-            const item = document.createElement("article");
-            item.className = "handoff-log-item";
-
-            const row = document.createElement("div");
-            row.className = "handoff-ticket-row";
-            const idSpan = document.createElement("span");
-            idSpan.textContent = "Ticket " + h.id + " (" + h.reason + ")";
-            const tsSpan = document.createElement("span");
-            tsSpan.textContent = h.ts;
-            row.append(idSpan, tsSpan);
-
-            const sum = document.createElement("p");
-            sum.className = "handoff-summary";
-            sum.textContent = h.summary;
-
-            item.append(row, sum);
-            list.appendChild(item);
-          });
-        } catch (_err) {
-          adminError.textContent = "Couldn't load metrics from SQLite. Check that the server is running and click Refresh metrics.";
-          adminError.hidden = false;
-        }
-      }
-
-      refreshBtn.addEventListener("click", loadStats);
-      loadStats();
-    })();
-  </script>
+  <script src="/static/admin.js"></script>
 </body>
+
 </html>

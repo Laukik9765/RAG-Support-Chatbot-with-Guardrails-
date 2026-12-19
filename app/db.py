@@ -207,7 +207,28 @@ def get_recent_handoffs(limit: int = 10, db_path: Path | None = None) -> list[di
     init_db(db_path)
     with _connect(db_path) as conn:
         rows = conn.execute(
-            "SELECT id, session_id, ts, reason, summary FROM handoffs ORDER BY ts DESC LIMIT ?",
+            "SELECT id, session_id, ts, reason, summary, transcript_masked FROM handoffs ORDER BY ts DESC LIMIT ?",
             (limit,),
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def get_recent_events(limit: int = 20, db_path: Path | None = None) -> list[dict[str, Any]]:
+    """Return recent system, LLM, and guardrail events for the admin view."""
+    init_db(db_path)
+    with _connect(db_path) as conn:
+        rows = conn.execute(
+            "SELECT id, ts, type, detail FROM events ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def reset_admin_data(db_path: Path | None = None) -> None:
+    """Clear all logged chats, handoffs, and events from SQLite."""
+    init_db(db_path)
+    with _connect(db_path) as conn:
+        conn.execute("DELETE FROM chats")
+        conn.execute("DELETE FROM handoffs")
+        conn.execute("DELETE FROM events")
+        conn.commit()

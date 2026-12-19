@@ -15,7 +15,7 @@
   const errorBanner = document.getElementById("errorBanner");
   const sessionLabel = document.getElementById("sessionLabel");
 
-  sessionLabel.textContent = "Session " + sessionId;
+  sessionLabel.textContent = "Customer support";
 
   let isBusy = false;
   let pendingNode = null;
@@ -122,7 +122,7 @@
 
     const metaTime = document.createElement("span");
     metaTime.className = "entry-time";
-    metaTime.textContent = data.latency_ms ? formatTime() + "  " + data.latency_ms + " ms" : formatTime();
+    metaTime.textContent = formatTime();
 
     head.append(left, metaTime);
     article.appendChild(head);
@@ -130,7 +130,7 @@
     if (data.status === "handoff" && data.handoff) {
       const intro = document.createElement("p");
       intro.className = "entry-body";
-      intro.textContent = "A support specialist will reply within 2 hours.";
+      intro.textContent = data.answer || "A support specialist will reply within 2 hours.";
       article.appendChild(intro);
 
       const stub = document.createElement("div");
@@ -141,14 +141,10 @@
       const ticket = document.createElement("span");
       ticket.textContent = "Ticket " + data.handoff.ticket_id;
       const statusTxt = document.createElement("span");
-      statusTxt.textContent = "Queued for human review";
+      statusTxt.textContent = "Sent to support team";
       row.append(ticket, statusTxt);
 
-      const summary = document.createElement("p");
-      summary.className = "handoff-summary";
-      summary.textContent = data.handoff.summary;
-
-      stub.append(row, summary);
+      stub.appendChild(row);
       article.appendChild(stub);
     } else {
       const body = document.createElement("p");

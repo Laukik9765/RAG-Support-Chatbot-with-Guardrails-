@@ -35,9 +35,10 @@ def retrieve(query: str, top_k: int | None = None, settings: Settings | None = N
     query_vec = embedder.encode([prefixed_query], normalize_embeddings=True, show_progress_bar=False)[0].tolist()
 
     collection = _get_collection(cfg)
+    fetch_k = min(max(k * 2, k), 12)
     result = collection.query(
         query_embeddings=[query_vec],
-        n_results=k,
+        n_results=fetch_k,
         include=["documents", "metadatas", "distances"],
     )
 
@@ -46,10 +47,10 @@ def retrieve(query: str, top_k: int | None = None, settings: Settings | None = N
     dists = result.get("distances", [[]])[0]
     ids = result.get("ids", [[]])[0]
 
-    chunks: list[Chunk] = []
+    candidates: list[Chunk] = []
     for chunk_id, doc, meta, dist in zip(ids, docs, metas, dists):
         similarity = max(0.0, min(1.0, 1.0 - float(dist)))
-        chunks.append(
+        candidates.append(
             Chunk(
                 chunk_id=str(meta.get("chunk_id", chunk_id)),
                 title=str(meta.get("title", "")),
@@ -60,7 +61,19 @@ def retrieve(query: str, top_k: int | None = None, settings: Settings | None = N
                 similarity=round(similarity, 4),
             )
         )
-    chunks.sort(key=lambda c: c.similarity, reverse=True)
+    candidates.sort(key=lambda c: c.similarity, reverse=True)
+
+    # Cap at 2 chunks per article URL so one long article does not crowd out other relevant articles
+    chunks: list[Chunk] = []
+    per_url: dict[str, int] = {}
+    for c in candidates:
+        count = per_url.get(c.url, 0)
+        if count >= 2:
+            continue
+        per_url[c.url] = count + 1
+        chunks.append(c)
+        if len(chunks) >= k:
+            break
     return chunks
 
 

@@ -50,7 +50,7 @@ python -m app.ingest
 uvicorn app.main:app --reload
 ```
 
-Open `http://127.0.0.1:8000` for the support chat slip and `http://127.0.0.1:8000/admin` for live SQLite metrics.
+Open `http://127.0.0.1:8000` for the support chat slip and `http://127.0.0.1:8000/admin` for live SQLite metrics (protected by a 6-digit numeric `ADMIN_PIN` passcode with an animated padlock gate; default in `.env.example` is `246810`—change `ADMIN_PIN` in `.env` or environment variables before hosting).
 
 ## Threshold Tuning (`SIMILARITY_THRESHOLD` & `OFF_TOPIC_THRESHOLD`)
 

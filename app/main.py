@@ -7,16 +7,34 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 import time
 
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.config import get_settings
-from app.db import get_admin_stats, get_recent_handoffs, init_db, log_chat
+from app.admin_auth import (
+    ADMIN_COOKIE_NAME,
+    check_login_lockout,
+    clear_failed_attempts,
+    client_key,
+    create_session_token,
+    is_admin_authenticated,
+    record_failed_attempt,
+    require_admin,
+    verify_admin_pin,
+)
+from app.config import Settings, get_settings
+from app.db import get_admin_stats, get_recent_events, get_recent_handoffs, init_db, log_chat, reset_admin_data
 from app.handoff import create_handoff
 from app.llm import LLMService
 from app.pipeline import handle_message
-from app.schemas import AdminStats, ChatRequest, ChatResponse, HandoffRequest
+from app.schemas import (
+    AdminLoginRequest,
+    AdminSessionStatus,
+    AdminStats,
+    ChatRequest,
+    ChatResponse,
+    HandoffRequest,
+)
 
 STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
 
@@ -26,16 +44,25 @@ _LLM_SERVICE: LLMService | None = None
 _ENV_MTIME: float | None = None
 
 
-def get_llm_service() -> LLMService:
-    """Return shared LLMService singleton, reloading if .env changed on disk."""
+def _sync_settings_from_env() -> Settings:
+    """Clear cached settings when .env changes on disk and return current Settings."""
     global _LLM_SERVICE, _ENV_MTIME
     env_file = Path(".env")
     mtime = env_file.stat().st_mtime if env_file.exists() else None
-    if _LLM_SERVICE is None or mtime != _ENV_MTIME:
+    if mtime != _ENV_MTIME:
         if hasattr(get_settings, "cache_clear"):
             get_settings.cache_clear()
-        _LLM_SERVICE = LLMService(settings=get_settings())
+        _LLM_SERVICE = None
         _ENV_MTIME = mtime
+    return get_settings()
+
+
+def get_llm_service() -> LLMService:
+    """Return shared LLMService singleton, reloading if .env changed on disk."""
+    global _LLM_SERVICE
+    cfg = _sync_settings_from_env()
+    if _LLM_SERVICE is None:
+        _LLM_SERVICE = LLMService(settings=cfg)
     return _LLM_SERVICE
 
 
@@ -114,9 +141,8 @@ def handoff_endpoint(payload: HandoffRequest) -> ChatResponse:
         settings=cfg,
     )
     answer = (
-        f"I am passing this chat to a Tiffinly support specialist (Ticket {handoff_info.ticket_id}). "
-        f"A person will reply within {cfg.handoff_response_hours} hours.\n\n"
-        f"Summary passed to the team (let me know if anything needs correction):\n{handoff_info.summary}"
+        f"I am passing your request to a Tiffinly support specialist (Ticket {handoff_info.ticket_id}). "
+        f"A person will reply within {cfg.handoff_response_hours} hours."
     )
     latency_ms = int((time.perf_counter() - start_ts) * 1000)
     log_chat(
@@ -142,13 +168,78 @@ def handoff_endpoint(payload: HandoffRequest) -> ChatResponse:
     )
 
 
-@app.get("/admin/stats", response_model=AdminStats)
+@app.get("/admin/session", response_model=AdminSessionStatus)
+def admin_session_status(request: Request) -> AdminSessionStatus:
+    """Check whether the browser holds a valid signed admin session cookie."""
+    cfg = _sync_settings_from_env()
+    return AdminSessionStatus(
+        authenticated=is_admin_authenticated(request, cfg),
+        demo_pin=cfg.admin_pin if cfg.showcase_show_pin else None,
+    )
+
+
+@app.post("/admin/login", response_model=AdminSessionStatus)
+def admin_login(payload: AdminLoginRequest, request: Request, response: Response) -> AdminSessionStatus:
+    """Verify the 6-digit numeric passcode and issue a signed HttpOnly cookie."""
+    cfg = _sync_settings_from_env()
+    key = client_key(request)
+    check_login_lockout(key, cfg)
+
+    if not verify_admin_pin(payload.pin, cfg):
+        remaining = record_failed_attempt(key, cfg)
+        if remaining == 0:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Incorrect passcode. Too many failed attempts — wait {cfg.admin_lockout_seconds} seconds.",
+                headers={"Retry-After": str(cfg.admin_lockout_seconds)},
+            )
+        raise HTTPException(
+            status_code=401,
+            detail=f"Incorrect 6-digit passcode. {remaining} attempt{'s' if remaining != 1 else ''} remaining.",
+        )
+
+    clear_failed_attempts(key)
+    token = create_session_token(cfg)
+    response.set_cookie(
+        key=ADMIN_COOKIE_NAME,
+        value=token,
+        max_age=cfg.admin_session_ttl_seconds,
+        httponly=True,
+        samesite="lax",
+        path="/",
+        secure=request.url.scheme == "https",
+    )
+    return AdminSessionStatus(authenticated=True)
+
+
+@app.post("/admin/logout", response_model=AdminSessionStatus)
+def admin_logout(response: Response) -> AdminSessionStatus:
+    """Clear the admin session cookie and re-lock the dashboard."""
+    response.delete_cookie(key=ADMIN_COOKIE_NAME, path="/")
+    return AdminSessionStatus(authenticated=False)
+
+
+@app.get("/admin/stats", response_model=AdminStats, dependencies=[Depends(require_admin)])
 def admin_stats() -> AdminStats:
     """Return aggregated metrics from SQLite."""
-    return get_admin_stats(get_settings().db_path)
+    return get_admin_stats(_sync_settings_from_env().db_path)
 
 
-@app.get("/admin/handoffs")
+@app.get("/admin/handoffs", dependencies=[Depends(require_admin)])
 def admin_recent_handoffs() -> list[dict]:
     """Return the latest 10 handoff records for inspection."""
-    return get_recent_handoffs(limit=10, db_path=get_settings().db_path)
+    return get_recent_handoffs(limit=10, db_path=_sync_settings_from_env().db_path)
+
+
+@app.get("/admin/events", dependencies=[Depends(require_admin)])
+def admin_recent_events() -> list[dict]:
+    """Return the latest 20 internal system and guardrail events for admin inspection."""
+    return get_recent_events(limit=20, db_path=_sync_settings_from_env().db_path)
+
+
+@app.post("/admin/reset", response_model=AdminStats, dependencies=[Depends(require_admin)])
+def admin_reset_stats() -> AdminStats:
+    """Clear all SQLite stats, handoffs, and events and return zeroed metrics."""
+    db_path = _sync_settings_from_env().db_path
+    reset_admin_data(db_path=db_path)
+    return get_admin_stats(db_path)

@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     embed_model: str = "BAAI/bge-small-en-v1.5"
     similarity_threshold: float = 0.57
     off_topic_threshold: float = 0.54
-    top_k: int = 4
+    top_k: int = 5
     merge_classify_and_answer: bool = True
 
     chroma_path: Path = Path("./chroma_db")
@@ -48,6 +48,14 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = 20
     max_input_chars: int = 1000
     handoff_response_hours: int = 2
+
+    # Admin dashboard 6-digit numeric passcode and session signing settings
+    admin_pin: str = "246810"
+    showcase_show_pin: bool = True
+    admin_session_secret: str = ""
+    admin_session_ttl_seconds: int = 14400
+    admin_max_login_attempts: int = 5
+    admin_lockout_seconds: int = 60
 
     # Fictional company contact info allow-listed from PII redaction
     support_email: str = "support@tiffinly.example"
