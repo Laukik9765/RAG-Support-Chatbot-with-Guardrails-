@@ -23,29 +23,25 @@ from app.retrieval import _get_collection
 _STARTED = False
 
 
-def _attach_gradio_health_endpoints() -> None:
-    """Attach Gradio's /config and /_gradio routes so sdk:gradio health checks pass while / stays custom."""
-    try:
-        import gradio as gr
+def _attach_gradio_compat_routes() -> None:
+    """Serve lightweight /config and /info JSON without importing gradio (avoids port 7860 conflicts)."""
 
-        with gr.Blocks(title="Tiffinly Support Desk") as demo:
-            gr.Markdown("Tiffinly Support Desk API is active at `/` and `/admin`.")
+    @app.get("/config")
+    def gradio_config() -> JSONResponse:
+        return JSONResponse(
+            {
+                "version": "5.0.0",
+                "mode": "blocks",
+                "components": [],
+                "dependencies": [],
+                "title": "Tiffinly Support Desk",
+            }
+        )
 
-        config_payload = demo.get_config_file()
-
-        @app.get("/config")
-        def gradio_config() -> JSONResponse:
-            return JSONResponse(config_payload)
-
-        @app.get("/info")
-        @app.get("/gradio_api/info")
-        def gradio_info() -> JSONResponse:
-            return JSONResponse({"named_endpoints": {}, "unnamed_endpoints": {}})
-
-        gr.mount_gradio_app(app, demo, path="/_gradio")
-        print("[server] Attached Gradio compatibility routes (/config, /_gradio).", flush=True)
-    except Exception as exc:
-        print(f"[server] Gradio compatibility attach skipped: {exc}", flush=True)
+    @app.get("/info")
+    @app.get("/gradio_api/info")
+    def gradio_info() -> JSONResponse:
+        return JSONResponse({"named_endpoints": {}, "unnamed_endpoints": {}})
 
 
 def _ensure_spacy_model() -> None:
@@ -80,7 +76,7 @@ def start_server() -> None:
     if _STARTED:
         return
     _STARTED = True
-    _attach_gradio_health_endpoints()
+    _attach_gradio_compat_routes()
     threading.Thread(target=_warmup_background, daemon=True).start()
     port = int(os.environ.get("PORT", "7860"))
     print(f"[server] Starting Uvicorn on 0.0.0.0:{port} (__name__={__name__})", flush=True)
