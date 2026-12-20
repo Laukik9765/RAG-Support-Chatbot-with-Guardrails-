@@ -1,10 +1,22 @@
 services:
   - type: web
     name: tiffinly-support-desk
-    runtime: docker
+    runtime: python
     plan: free
     healthCheckPath: /health
+    buildCommand: >-
+      pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch &&
+      pip install --no-cache-dir -r requirements.txt &&
+      python -m spacy download en_core_web_sm &&
+      python -m app.ingest
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips='*'
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: HF_HOME
+        value: /opt/render/project/src/.hf_cache
+      - key: TOKENIZERS_PARALLELISM
+        value: "false"
       - key: LLM_PROVIDER
         value: gemini
       - key: GEMINI_API_KEY
