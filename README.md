@@ -52,23 +52,26 @@ uvicorn app.main:app --reload
 
 Open `http://127.0.0.1:8000` for the support chat slip and `http://127.0.0.1:8000/admin` for live SQLite metrics (protected by a 6-digit numeric `ADMIN_PIN` passcode with an animated padlock gate; default in `.env.example` is `246810`—change `ADMIN_PIN` in `.env` or environment variables before hosting).
 
-## Free Cloud Deployment (Hugging Face Spaces or Render)
+## Free Cloud Deployment (Render or Hugging Face Spaces — No Docker Needed)
 
-> **Why not Vercel?** The local stack (`torch`, `sentence-transformers`, `chromadb`, `spacy`) exceeds Vercel's 250 MB Python serverless bundle limit. **Hugging Face Spaces (Docker, 16 GB RAM free)** runs the full stack cleanly at \$0 cost.
+> **Why not Vercel?** The local stack (`torch`, `sentence-transformers`, `chromadb`, `spacy`) exceeds Vercel's 250 MB Python serverless bundle limit.
 
-### Option 1: Hugging Face Spaces (Recommended)
+### Option 1: Render (Free Native Python Web Service)
 
-1. Create a new Space on Hugging Face using **Docker** SDK (`Blank` template, `CPU basic · 16 GB RAM · Free`).
-2. Add your secrets in **Space Settings → Variables and secrets**:
-   - **Secrets** (encrypted, never in git): `GEMINI_API_KEY`, `ADMIN_PIN`, `ADMIN_SESSION_SECRET`
-   - **Variables**: `GEMINI_MODEL=gemini-3.1-flash-lite`, `GEMINI_FALLBACK_MODEL=gemini-2.5-flash-lite`, `FALLBACK_PROVIDER=none`, `SHOWCASE_SHOW_PIN=true`
-3. Push this repo (which includes [Dockerfile](Dockerfile) and [.dockerignore](.dockerignore); `.env`, `*.db`, `.cache/`, and `chroma_db/` are excluded).
+Render's free web service runs Python directly via [render.yaml](render.yaml) at \$0 cost (no Docker needed):
 
-### Option 2: Render (Free Docker Blueprint)
-
-1. Connect this GitHub repo in Render using [render.yaml](render.yaml).
+1. Open Render Dashboard → **New → Blueprint** → connect this GitHub repo.
 2. Enter your secret values when prompted (`GEMINI_API_KEY` and `ADMIN_PIN`; `ADMIN_SESSION_SECRET` is auto-generated).
-3. Note: Render's free tier provides 512 MB RAM, so cold starts and peak memory with `torch` + `spacy` are much tighter than Hugging Face Spaces (16 GB RAM).
+3. Deploy (note: Render's free tier provides 512 MB RAM, so cold starts are tight with `torch` + `spacy`).
+
+### Option 2: Hugging Face Spaces (Free `Gradio` SDK, 16 GB RAM)
+
+Hugging Face's `Docker` SDK is paid, while **`Gradio`** SDK + free hardware is free. You can still serve this app's custom FastAPI UI (not a Gradio UI) using [server.py](server.py):
+
+1. Create a new Space → choose **Gradio** (`Blank`) and free hardware (**CPU Basic** if selectable, or free tier).
+2. In the Space's `README.md` YAML front matter, set `sdk: gradio` and `app_file: server.py`.
+3. Add **Secrets** in **Space Settings → Variables and secrets**: `GEMINI_API_KEY`, `ADMIN_PIN`, `ADMIN_SESSION_SECRET`, plus **Variables**: `GEMINI_MODEL=gemini-3.1-flash-lite`, `GEMINI_FALLBACK_MODEL=gemini-2.5-flash-lite`, `FALLBACK_PROVIDER=none`, `SHOWCASE_SHOW_PIN=true`.
+4. Upload/push `app/`, `data/`, `static/`, `requirements.txt`, `pyproject.toml`, and `server.py` (never upload `.env` or `*.db`).
 
 ## Threshold Tuning (`SIMILARITY_THRESHOLD` & `OFF_TOPIC_THRESHOLD`)
 
