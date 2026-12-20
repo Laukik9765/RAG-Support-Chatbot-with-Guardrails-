@@ -200,22 +200,31 @@ def admin_login(payload: AdminLoginRequest, request: Request, response: Response
 
     clear_failed_attempts(key)
     token = create_session_token(cfg)
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    is_https = request.url.scheme == "https" or forwarded_proto == "https"
     response.set_cookie(
         key=ADMIN_COOKIE_NAME,
         value=token,
         max_age=cfg.admin_session_ttl_seconds,
         httponly=True,
-        samesite="lax",
+        samesite="none" if is_https else "lax",
         path="/",
-        secure=request.url.scheme == "https",
+        secure=is_https,
     )
     return AdminSessionStatus(authenticated=True)
 
 
 @app.post("/admin/logout", response_model=AdminSessionStatus)
-def admin_logout(response: Response) -> AdminSessionStatus:
+def admin_logout(request: Request, response: Response) -> AdminSessionStatus:
     """Clear the admin session cookie and re-lock the dashboard."""
-    response.delete_cookie(key=ADMIN_COOKIE_NAME, path="/")
+    forwarded_proto = request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower()
+    is_https = request.url.scheme == "https" or forwarded_proto == "https"
+    response.delete_cookie(
+        key=ADMIN_COOKIE_NAME,
+        path="/",
+        samesite="none" if is_https else "lax",
+        secure=is_https,
+    )
     return AdminSessionStatus(authenticated=False)
 
 

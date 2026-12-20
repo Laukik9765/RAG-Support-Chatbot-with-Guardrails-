@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: tiffinly-support-desk
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-2.5-flash-lite
+      - key: FALLBACK_PROVIDER
+        value: none
+      - key: SIMILARITY_THRESHOLD
+        value: "0.57"
+      - key: OFF_TOPIC_THRESHOLD
+        value: "0.54"
+      - key: TOP_K
+        value: "5"
+      - key: MERGE_CLASSIFY_AND_ANSWER
+        value: "true"
+      - key: ADMIN_PIN
+        sync: false
+      - key: ADMIN_SESSION_SECRET
+        generateValue: true
+      - key: SHOWCASE_SHOW_PIN
+        value: "true"
