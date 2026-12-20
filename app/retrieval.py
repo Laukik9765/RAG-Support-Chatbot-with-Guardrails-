@@ -2,22 +2,32 @@
 
 from __future__ import annotations
 
+import threading
+
 import chromadb
 
 from app.config import Settings, get_settings
-from app.ingest import get_embedder
+from app.ingest import build_index, get_embedder
 from app.schemas import Chunk
 
 BGE_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 _COLLECTION_CACHE: dict[str, chromadb.Collection] = {}
+_INDEX_BUILD_LOCK = threading.Lock()
 
 
 def _get_collection(cfg: Settings) -> chromadb.Collection:
     key = f"{cfg.chroma_path}::{cfg.chroma_collection}"
     if key not in _COLLECTION_CACHE:
-        client = chromadb.PersistentClient(path=str(cfg.chroma_path))
-        _COLLECTION_CACHE[key] = client.get_collection(name=cfg.chroma_collection)
+        with _INDEX_BUILD_LOCK:
+            if key not in _COLLECTION_CACHE:
+                client = chromadb.PersistentClient(path=str(cfg.chroma_path))
+                try:
+                    _COLLECTION_CACHE[key] = client.get_collection(name=cfg.chroma_collection)
+                except Exception:
+                    build_index(cfg)
+                    client = chromadb.PersistentClient(path=str(cfg.chroma_path))
+                    _COLLECTION_CACHE[key] = client.get_collection(name=cfg.chroma_collection)
     return _COLLECTION_CACHE[key]
 
 
