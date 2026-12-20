@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import os
 
-# Avoid CUDA/NVML probes on CPU or ZeroGPU containers before torch loads
+# Avoid CUDA/NVML probes and disable Gradio Node SSR proxy so FastAPI serves / directly
 os.environ.setdefault("CUDA_VISIBLE_DEVICES", "")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
+os.environ.setdefault("GRADIO_SSR_MODE", "False")
 
 from pathlib import Path
 import subprocess
@@ -72,12 +73,18 @@ def _launch_via_gradio_space() -> None:
 
     port = int(os.environ.get("PORT", os.environ.get("GRADIO_SERVER_PORT", "7860")))
     print(f"[server] Launching Gradio-hosted FastAPI on 0.0.0.0:{port}", flush=True)
-    gradio_app, _, _ = demo.launch(
-        server_name="0.0.0.0",
-        server_port=port,
-        prevent_thread_lock=True,
-        show_error=True,
-    )
+    launch_kwargs = {
+        "server_name": "0.0.0.0",
+        "server_port": port,
+        "prevent_thread_lock": True,
+        "show_error": True,
+        "ssr_mode": False,
+    }
+    try:
+        gradio_app, _, _ = demo.launch(**launch_kwargs)
+    except TypeError:
+        launch_kwargs.pop("ssr_mode", None)
+        gradio_app, _, _ = demo.launch(**launch_kwargs)
 
     # Prepend all Tiffinly FastAPI routes (/, /admin, /chat, /handoff, /static, /health) ahead of Gradio's UI
     for route in reversed(tiffinly_app.router.routes):
