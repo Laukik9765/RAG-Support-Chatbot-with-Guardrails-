@@ -2,9 +2,14 @@
 
 A customer support chatbot for **Tiffinly**, a fictional Indian food-delivery app. Built at zero cost using local embeddings (`BAAI/bge-small-en-v1.5`), local file-based Chroma vector storage, Presidio + Indian PII regex guardrails, SQLite logging, and Google Gemini free tier (with Flash-Lite / local Ollama fallback and disk caching).
 
-> **Live Demo (Hugging Face Spaces):** [lauxkik-tiffinly-support-desk.hf.space](https://lauxkik-tiffinly-support-desk.hf.space) · [Space Page](https://huggingface.co/spaces/Lauxkik/tiffinly-support-desk)  
-> **Admin Demo (`/admin`):** Showcase passcode `246810` (editable via `ADMIN_PIN`)  
-> **Full Reference:** See [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) for the complete architecture, API table, and file map.
+## Live Links
+
+| View | Live URL | Notes |
+|---|---|---|
+| Customer Support Chat | https://lauxkik-tiffinly-support-desk.hf.space | Direct full-screen app |
+| Admin Dashboard | https://lauxkik-tiffinly-support-desk.hf.space/admin | Showcase 6-digit PIN: `246810` |
+| Hugging Face Space | https://huggingface.co/spaces/Lauxkik/tiffinly-support-desk | Space overview & container logs |
+| Full Project Reference | [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) | Complete architecture, API & file map |
 
 > **Fictional Data & Free-Tier Notice:** All 40 help-center articles (`data/articles/`), `.example` domains (`help.tiffinly.example`, `support@tiffinly.example`), and test customers are completely fictional. Never submit real personal data when using free-tier LLM APIs, as free-tier prompts may be used by the provider to improve its products.
 
