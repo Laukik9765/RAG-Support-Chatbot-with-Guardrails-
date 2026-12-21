@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" role="img" aria-label="Tiffinly Support Desk animated RAG and guardrails pipeline">
+  <defs>
+    <style>
+      .bg { fill: #f3f5f4; }
+      .card { fill: #ffffff; stroke: #1c2420; stroke-width: 1.8; }
+      .card-leaf { fill: #eef5f1; stroke: #175b3a; stroke-width: 2; }
+      .card-amber { fill: #fef8ec; stroke: #c5841d; stroke-width: 1.8; }
+      .card-crimson { fill: #fdf3f3; stroke: #9e2a2b; stroke-width: 1.8; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; font-weight: 700; fill: #1c2420; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; fill: #4b5952; }
+      .hdr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 16px; font-weight: 700; fill: #ffffff; }
+      .hdr-sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11.5px; fill: #dbeae2; }
+      .tag-green { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; font-weight: 700; fill: #175b3a; }
+      .tag-red { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; font-weight: 700; fill: #9e2a2b; }
+      .tag-amber { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; font-weight: 700; fill: #7a4b00; }
+      .wire { fill: none; stroke: #4b5952; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-dashed { fill: none; stroke: #9e2a2b; stroke-width: 1.8; stroke-dasharray: 5 4; }
+      .wire-amber { fill: none; stroke: #c5841d; stroke-width: 1.8; stroke-dasharray: 5 4; }
+      .wire-green { fill: none; stroke: #175b3a; stroke-width: 2.2; }
+    </style>
+
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4b5952"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#175b3a"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#9e2a2b"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c5841d"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" width="920" height="420" rx="6"/>
+
+  <!-- Top Header Banner -->
+  <rect x="0" y="0" width="920" height="54" rx="4" fill="#175b3a"/>
+  <text x="24" y="25" class="hdr">Tiffinly Support Desk — Guardrailed RAG Request Flow</text>
+  <text x="24" y="42" class="hdr-sub">0-cost local BGE embeddings + Chroma + Gemini free-tier fallback + Presidio/regex PII &amp; grounding checks</text>
+
+  <!-- Step 1: User Input -->
+  <rect class="card" x="24" y="88" width="150" height="68" rx="4"/>
+  <text x="36" y="112" class="title">1. User Query</text>
+  <text x="36" y="130" class="sub">Normalize &amp; mask PII</text>
+  <text x="36" y="145" class="sub">(phone, Aadhaar, PAN, OTP)</text>
+
+  <!-- Step 2: Deterministic Rules -->
+  <rect class="card" x="212" y="88" width="166" height="68" rx="4"/>
+  <text x="224" y="112" class="title">2. Input Rule Gate</text>
+  <text x="224" y="130" class="sub">Regex, base64, spaced text</text>
+  <text x="224" y="145" class="sub">0 LLM calls for attacks</text>
+
+  <!-- Step 3: Local Retrieval -->
+  <rect class="card-leaf" x="416" y="88" width="176" height="68" rx="4"/>
+  <text x="428" y="112" class="title">3. Local Retrieval</text>
+  <text x="428" y="130" class="sub">BAAI/bge-small-en-v1.5</text>
+  <text x="428" y="145" class="sub">Chroma top-5 (120 chunks)</text>
+
+  <!-- Step 4: Topic Gate -->
+  <rect class="card" x="630" y="88" width="138" height="68" rx="4"/>
+  <text x="642" y="112" class="title">4. Topic Gate</text>
+  <text x="642" y="130" class="sub">sim &lt; 0.54 =&gt; refuse</text>
+  <text x="642" y="145" class="sub">0 LLM calls off-topic</text>
+
+  <!-- Step 5-6: LLM + Cache -->
+  <rect class="card-leaf" x="630" y="206" width="262" height="72" rx="4"/>
+  <text x="642" y="229" class="title">5 &amp; 6. LLM + DiskCache</text>
+  <text x="642" y="246" class="sub">SHA-256 cache -> Gemini -> Flash-Lite / Ollama</text>
+  <text x="642" y="262" class="sub">429/503 retry + Pydantic JSON validation</text>
+
+  <!-- Step 7-8: Output Checks -->
+  <rect class="card" x="344" y="206" width="248" height="72" rx="4"/>
+  <text x="356" y="229" class="title">7 &amp; 8. Output Guardrails</text>
+  <text x="356" y="246" class="sub">Presidio + Indian PII scan, prompt leak check</text>
+  <text x="356" y="262" class="sub">Citation URL check + numeric grounding</text>
+
+  <!-- Outcomes -->
+  <rect class="card-crimson" x="24" y="210" width="166" height="64" rx="4"/>
+  <text x="36" y="233" class="tag-red">REFUSED</text>
+  <text x="36" y="250" class="sub">Off-topic, unsafe, or</text>
+  <text x="36" y="264" class="sub">injection (shows scope)</text>
+
+  <rect class="card-leaf" x="24" y="324" width="266" height="68" rx="4"/>
+  <text x="36" y="348" class="tag-green">ANSWERED WITH CITATIONS</text>
+  <text x="36" y="365" class="sub">Concise policy answer + verified</text>
+  <text x="36" y="380" class="sub">article title &amp; URL stub</text>
+
+  <rect class="card-amber" x="344" y="324" width="266" height="68" rx="4"/>
+  <text x="356" y="348" class="tag-amber">HUMAN HANDOFF (TFN-XXXXXX)</text>
+  <text x="356" y="365" class="sub">Customer sees ticket ID + ETA only;</text>
+  <text x="356" y="380" class="sub">summary &amp; logs stay admin-only</text>
+
+  <rect class="card" x="650" y="324" width="242" height="68" rx="4"/>
+  <text x="662" y="348" class="title">9. SQLite + /admin Padlock</text>
+  <text x="662" y="365" class="sub">Logs chats, handoffs &amp; guardrail events</text>
+  <text x="662" y="380" class="sub">6-digit PIN + signed HttpOnly session</text>
+
+  <!-- Connecting Wires -->
+  <path id="p-1-2" class="wire" d="M 174 122 L 210 122" marker-end="url(#arrow)"/>
+  <path id="p-2-3" class="wire" d="M 378 122 L 414 122" marker-end="url(#arrow)"/>
+  <path id="p-3-4" class="wire" d="M 592 122 L 628 122" marker-end="url(#arrow)"/>
+  <path id="p-4-5" class="wire" d="M 699 156 L 699 204" marker-end="url(#arrow)"/>
+  <path id="p-5-7" class="wire" d="M 630 242 L 594 242" marker-end="url(#arrow)"/>
+
+  <!-- Branch wires -->
+  <path class="wire-dashed" d="M 295 156 L 295 242 L 192 242" marker-end="url(#arrow-red)"/>
+  <path class="wire-green" d="M 412 278 L 412 300 L 157 300 L 157 322" marker-end="url(#arrow-green)"/>
+  <path class="wire-amber" d="M 477 278 L 477 322" marker-end="url(#arrow-amber)"/>
+  <path class="wire" d="M 610 358 L 648 358" marker-end="url(#arrow)"/>
+
+  <!-- Animated Data Packet traveling main RAG path -->
+  <circle r="5" fill="#175b3a">
+    <animateMotion dur="5s" repeatCount="indefinite"
+      path="M 99 122 L 295 122 L 504 122 L 699 122 L 699 242 L 468 242 L 412 300 L 157 300 L 157 358"/>
+  </circle>
+  <circle r="4" fill="#c5841d" opacity="0.9">
+    <animateMotion dur="5s" begin="2.5s" repeatCount="indefinite"
+      path="M 468 242 L 477 358 L 770 358"/>
+  </circle>
+  <circle r="4" fill="#9e2a2b" opacity="0.9">
+    <animateMotion dur="4s" begin="1.2s" repeatCount="indefinite"
+      path="M 295 122 L 295 242 L 107 242"/>
+  </circle>
+</svg>

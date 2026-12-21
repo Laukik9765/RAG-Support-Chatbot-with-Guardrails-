@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" role="img" aria-label="Animated 6-digit PIN padlock authentication for Tiffinly admin dashboard">
+  <defs>
+    <style>
+      .bg { fill: #f3f5f4; }
+      .panel { fill: #ffffff; stroke: #d4dcd7; stroke-width: 1.5; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 14px; font-weight: 700; fill: #1c2420; }
+      .sub { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11.5px; fill: #4b5952; }
+      .digit-box { fill: #ffffff; stroke: #96a49d; stroke-width: 1.5; }
+      .digit-txt { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; font-weight: 700; fill: #1c2420; text-anchor: middle; }
+      .badge-green { fill: #eef5f1; stroke: #175b3a; stroke-width: 1.2; }
+      .badge-txt { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; font-weight: 600; fill: #175b3a; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="760" height="220" rx="6"/>
+  <rect class="panel" x="18" y="18" width="724" height="184" rx="4"/>
+
+  <!-- Left: Animated Padlock + Key -->
+  <g transform="translate(34, 24)">
+    <!-- Shackle lifts open during 1.8s..3.8s of the 4.5s loop -->
+    <g>
+      <path d="M 64 78 L 64 44 A 28 28 0 0 1 120 44 L 120 78" fill="none" stroke="#4b5952" stroke-width="11" stroke-linecap="round">
+        <animate attributeName="stroke" values="#4b5952;#4b5952;#175b3a;#175b3a;#4b5952" keyTimes="0;0.38;0.45;0.85;1" dur="4.5s" repeatCount="indefinite"/>
+      </path>
+      <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -16;0 -16;0 0" keyTimes="0;0.38;0.48;0.85;1" dur="4.5s" repeatCount="indefinite"/>
+    </g>
+
+    <!-- Padlock body -->
+    <rect x="44" y="72" width="96" height="80" rx="4" fill="#ffffff" stroke="#1c2420" stroke-width="2.5"/>
+    <rect x="52" y="80" width="80" height="64" rx="2" fill="#f3f5f4" stroke="#d4dcd7" stroke-width="1.5"/>
+
+    <!-- Indicator Lamp -->
+    <circle cx="92" cy="89" r="4" stroke="#1c2420" stroke-width="1.2">
+      <animate attributeName="fill" values="#c5841d;#c5841d;#175b3a;#175b3a;#c5841d" keyTimes="0;0.32;0.40;0.85;1" dur="4.5s" repeatCount="indefinite"/>
+    </circle>
+
+    <!-- Keyhole Ring -->
+    <circle cx="92" cy="114" r="14" fill="#ffffff" stroke="#1c2420" stroke-width="2"/>
+
+    <!-- Animated Key: slides left into cylinder then turns -28 deg -->
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0 92 114;0 92 114;-28 92 114;-28 92 114;0 92 114" keyTimes="0;0.24;0.38;0.85;1" dur="4.5s" repeatCount="indefinite"/>
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0;-60 0;-60 0;0 0" keyTimes="0;0.22;0.85;1" dur="4.5s" repeatCount="indefinite"/>
+        <path d="M 152 110 L 200 110 L 200 118 L 190 118 L 190 123 L 184 123 L 184 118 L 176 118 L 176 124 L 169 124 L 169 118 L 160 118 L 160 122 L 154 122 L 152 118 Z"
+              fill="#c5841d" stroke="#1c2420" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="198" y="107" width="6" height="14" rx="1" fill="#7a4b00" stroke="#1c2420" stroke-width="1.5"/>
+        <rect x="204" y="99" width="36" height="30" rx="5" fill="#c5841d" stroke="#1c2420" stroke-width="2"/>
+        <rect x="224" y="108" width="9" height="12" rx="2" fill="#f3f5f4" stroke="#1c2420" stroke-width="1.5"/>
+      </g>
+    </g>
+
+    <!-- Keyhole Escutcheon -->
+    <circle cx="92" cy="114" r="10.5" fill="none" stroke="#1c2420" stroke-width="2"/>
+    <circle cx="92" cy="111" r="3.6" fill="#1c2420"/>
+    <path d="M 89.5 113 L 94.5 113 L 95.5 122 L 88.5 122 Z" fill="#1c2420"/>
+  </g>
+
+  <!-- Right: 6-Digit PIN Boxes & Protected Controls -->
+  <text x="316" y="54" class="title">/admin — 6-Digit PIN &amp; Signed HttpOnly Session</text>
+  <text x="316" y="74" class="sub">Constant-time verification, 5-attempt lockout, HTTPS SameSite=None cookie</text>
+
+  <!-- 6 Digit Boxes -->
+  <g transform="translate(316, 92)">
+    <rect class="digit-box" x="0" y="0" width="38" height="42" rx="2"/><text x="19" y="27" class="digit-txt">2</text>
+    <rect class="digit-box" x="46" y="0" width="38" height="42" rx="2"/><text x="65" y="27" class="digit-txt">4</text>
+    <rect class="digit-box" x="92" y="0" width="38" height="42" rx="2"/><text x="111" y="27" class="digit-txt">6</text>
+    <rect class="digit-box" x="138" y="0" width="38" height="42" rx="2"/><text x="157" y="27" class="digit-txt">8</text>
+    <rect class="digit-box" x="184" y="0" width="38" height="42" rx="2"/><text x="203" y="27" class="digit-txt">1</text>
+    <rect class="digit-box" x="230" y="0" width="38" height="42" rx="2"/><text x="249" y="27" class="digit-txt">0</text>
+  </g>
+
+  <!-- Unlocked Status Badges -->
+  <g transform="translate(316, 152)">
+    <rect class="badge-green" x="0" y="0" width="128" height="26" rx="2"/>
+    <text x="12" y="17" class="badge-txt">Support summary</text>
+
+    <rect class="badge-green" x="138" y="0" width="132" height="26" rx="2"/>
+    <text x="150" y="17" class="badge-txt">Learn more logs</text>
+
+    <rect class="badge-green" x="280" y="0" width="114" height="26" rx="2"/>
+    <text x="294" y="17" class="badge-txt">Reset stats</text>
+  </g>
+</svg>
